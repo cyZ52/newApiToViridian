@@ -26,8 +26,11 @@ import { Route as errors403RouteImport } from './routes/(errors)/403'
 import { Route as errors404RouteImport } from './routes/(errors)/404'
 import { Route as errors500RouteImport } from './routes/(errors)/500'
 import { Route as errors503RouteImport } from './routes/(errors)/503'
+import { Route as AuthenticatedBillingStatementsRouteImport } from './routes/_authenticated/billing-statements'
+import { Route as AuthenticatedChannelCallLogsRouteImport } from './routes/_authenticated/channel-call-logs'
 import { Route as AuthenticatedChat2linkRouteImport } from './routes/_authenticated/chat2link'
 import { Route as AuthenticatedSystemSettingsRouteRouteImport } from './routes/_authenticated/system-settings/route'
+import { Route as AuthenticatedUploadedKeysRouteImport } from './routes/_authenticated/uploaded-keys'
 import { Route as AboutIndexRouteImport } from './routes/about/index'
 import { Route as OauthProviderRouteImport } from './routes/oauth/$provider'
 import { Route as PricingIndexRouteImport } from './routes/pricing/index'
@@ -158,6 +161,18 @@ const errors503Route = errors503RouteImport.update({
   path: '/503',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedBillingStatementsRoute =
+  AuthenticatedBillingStatementsRouteImport.update({
+    id: '/billing-statements',
+    path: '/billing-statements',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedChannelCallLogsRoute =
+  AuthenticatedChannelCallLogsRouteImport.update({
+    id: '/channel-call-logs',
+    path: '/channel-call-logs',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedChat2linkRoute = AuthenticatedChat2linkRouteImport.update({
   id: '/chat2link',
   path: '/chat2link',
@@ -167,6 +182,12 @@ const AuthenticatedSystemSettingsRouteRoute =
   AuthenticatedSystemSettingsRouteRouteImport.update({
     id: '/system-settings',
     path: '/system-settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedUploadedKeysRoute =
+  AuthenticatedUploadedKeysRouteImport.update({
+    id: '/uploaded-keys',
+    path: '/uploaded-keys',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AboutIndexRoute = AboutIndexRouteImport.update({
@@ -453,7 +474,10 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
+  '/billing-statements': typeof AuthenticatedBillingStatementsRoute
+  '/channel-call-logs': typeof AuthenticatedChannelCallLogsRoute
   '/chat2link': typeof AuthenticatedChat2linkRoute
+  '/uploaded-keys': typeof AuthenticatedUploadedKeysRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about/': typeof AboutIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -517,7 +541,10 @@ export interface FileRoutesByTo {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
+  '/billing-statements': typeof AuthenticatedBillingStatementsRoute
+  '/channel-call-logs': typeof AuthenticatedChannelCallLogsRoute
   '/chat2link': typeof AuthenticatedChat2linkRoute
+  '/uploaded-keys': typeof AuthenticatedUploadedKeysRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about': typeof AboutIndexRoute
   '/pricing': typeof PricingIndexRoute
@@ -585,7 +612,10 @@ export interface FileRoutesById {
   '/(errors)/404': typeof errors404Route
   '/(errors)/500': typeof errors500Route
   '/(errors)/503': typeof errors503Route
+  '/_authenticated/billing-statements': typeof AuthenticatedBillingStatementsRoute
+  '/_authenticated/channel-call-logs': typeof AuthenticatedChannelCallLogsRoute
   '/_authenticated/chat2link': typeof AuthenticatedChat2linkRoute
+  '/_authenticated/uploaded-keys': typeof AuthenticatedUploadedKeysRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about/': typeof AboutIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -652,7 +682,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
+    | '/billing-statements'
+    | '/channel-call-logs'
     | '/chat2link'
+    | '/uploaded-keys'
     | '/oauth/$provider'
     | '/about/'
     | '/pricing/'
@@ -716,7 +749,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
+    | '/billing-statements'
+    | '/channel-call-logs'
     | '/chat2link'
+    | '/uploaded-keys'
     | '/oauth/$provider'
     | '/about'
     | '/pricing'
@@ -783,7 +819,10 @@ export interface FileRouteTypes {
     | '/(errors)/404'
     | '/(errors)/500'
     | '/(errors)/503'
+    | '/_authenticated/billing-statements'
+    | '/_authenticated/channel-call-logs'
     | '/_authenticated/chat2link'
+    | '/_authenticated/uploaded-keys'
     | '/oauth/$provider'
     | '/about/'
     | '/pricing/'
@@ -972,6 +1011,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof errors503RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/billing-statements': {
+      id: '/_authenticated/billing-statements'
+      path: '/billing-statements'
+      fullPath: '/billing-statements'
+      preLoaderRoute: typeof AuthenticatedBillingStatementsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/channel-call-logs': {
+      id: '/_authenticated/channel-call-logs'
+      path: '/channel-call-logs'
+      fullPath: '/channel-call-logs'
+      preLoaderRoute: typeof AuthenticatedChannelCallLogsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/chat2link': {
       id: '/_authenticated/chat2link'
       path: '/chat2link'
@@ -984,6 +1037,13 @@ declare module '@tanstack/react-router' {
       path: '/system-settings'
       fullPath: '/system-settings'
       preLoaderRoute: typeof AuthenticatedSystemSettingsRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/uploaded-keys': {
+      id: '/_authenticated/uploaded-keys'
+      path: '/uploaded-keys'
+      fullPath: '/uploaded-keys'
+      preLoaderRoute: typeof AuthenticatedUploadedKeysRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/about/': {
@@ -1402,7 +1462,10 @@ const AuthenticatedSystemSettingsRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSystemSettingsRouteRoute: typeof AuthenticatedSystemSettingsRouteRouteWithChildren
+  AuthenticatedBillingStatementsRoute: typeof AuthenticatedBillingStatementsRoute
+  AuthenticatedChannelCallLogsRoute: typeof AuthenticatedChannelCallLogsRoute
   AuthenticatedChat2linkRoute: typeof AuthenticatedChat2linkRoute
+  AuthenticatedUploadedKeysRoute: typeof AuthenticatedUploadedKeysRoute
   AuthenticatedChatChatIdRoute: typeof AuthenticatedChatChatIdRoute
   AuthenticatedDashboardSectionRoute: typeof AuthenticatedDashboardSectionRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
@@ -1430,7 +1493,10 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSystemSettingsRouteRoute:
     AuthenticatedSystemSettingsRouteRouteWithChildren,
+  AuthenticatedBillingStatementsRoute: AuthenticatedBillingStatementsRoute,
+  AuthenticatedChannelCallLogsRoute: AuthenticatedChannelCallLogsRoute,
   AuthenticatedChat2linkRoute: AuthenticatedChat2linkRoute,
+  AuthenticatedUploadedKeysRoute: AuthenticatedUploadedKeysRoute,
   AuthenticatedChatChatIdRoute: AuthenticatedChatChatIdRoute,
   AuthenticatedDashboardSectionRoute: AuthenticatedDashboardSectionRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,

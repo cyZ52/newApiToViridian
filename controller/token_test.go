@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
+	"github.com/QuantumNous/new-api/keymock"
 	"github.com/QuantumNous/new-api/middleware"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
@@ -33,6 +35,44 @@ type tokenAPIResponse struct {
 	Success bool            `json:"success"`
 	Message string          `json:"message"`
 	Data    json.RawMessage `json:"data"`
+}
+
+func TestLocalKeyMock(t *testing.T) {
+	db := setupTokenControllerTestDB(t)
+	dir := t.TempDir()
+	server := httptest.NewServer(keymock.Handler(dir))
+	defer server.Close()
+	t.Setenv("API_KEY_MOCK_PORT", strings.TrimPrefix(server.URL, "http://127.0.0.1:"))
+	create := func(id int, name string) bool {
+		ctx, w := newAuthenticatedContext(t, http.MethodPost, "/api/token/", map[string]any{"name": name, "user_id": 999, "unlimited_quota": true, "expired_time": -1}, id)
+		AddToken(ctx)
+		return decodeAPIResponse(t, w).Success
+	}
+	require.False(t, create(12, strings.Repeat("x", 51)))
+	entries, err := os.ReadDir(dir)
+	require.NoError(t, err)
+	require.Empty(t, entries)
+	for i, id := range []int{12, 23, 12} {
+		name := fmt.Sprintf("test-%d", i)
+		require.True(t, create(id, name))
+		var token model.Token
+		require.NoError(t, db.Where("name = ?", name).First(&token).Error)
+		data, err := os.ReadFile(filepath.Join(dir, strconv.Itoa(id)+".jsonl"))
+		require.NoError(t, err)
+		assert.NotContains(t, string(data), token.Key)
+		lines := bytes.Split(bytes.TrimSpace(data), []byte("\n"))
+		require.Len(t, lines, 1+i/2)
+		var event keymock.Created
+		require.NoError(t, common.Unmarshal(lines[len(lines)-1], &event))
+		assert.Equal(t, keymock.Created{UserID: id, TokenID: token.Id, Name: name, CreatedTime: token.CreatedTime, MaskedKey: token.GetMaskedKey()}, event)
+	}
+	server.Close()
+	require.True(t, create(33, "offline"))
+	t.Setenv("API_KEY_MOCK_PORT", "")
+	require.True(t, create(34, "disabled"))
+	entries, err = os.ReadDir(dir)
+	require.NoError(t, err)
+	assert.Len(t, entries, 2)
 }
 
 type tokenPageResponse struct {

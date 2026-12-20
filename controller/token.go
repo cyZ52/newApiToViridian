@@ -8,6 +8,7 @@ import (
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/i18n"
+	"github.com/QuantumNous/new-api/keymock"
 	"github.com/QuantumNous/new-api/logger"
 	"github.com/QuantumNous/new-api/model"
 	"github.com/QuantumNous/new-api/service"
@@ -368,6 +369,12 @@ func AddToken(c *gin.Context) {
 	if err != nil {
 		common.ApiError(c, err)
 		return
+	}
+	if err := keymock.Notify(keymock.Created{
+		UserID: cleanToken.UserId, TokenID: cleanToken.Id, Name: cleanToken.Name,
+		MaskedKey: cleanToken.GetMaskedKey(), CreatedTime: cleanToken.CreatedTime,
+	}); err != nil {
+		common.SysLog(common.LogText("Local API key mock notification failed: %s", err.Error()))
 	}
 	params["id"] = cleanToken.Id
 	common.SetContextKey(c, constant.ContextKeyTokenAuditSucceeded, true)

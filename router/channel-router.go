@@ -38,6 +38,13 @@ func joinPaths(absolutePath, relativePath string) string {
 }
 
 func registerChannelRoutes(apiRouter *gin.RouterGroup) {
+	personal := apiRouter.Group("", middleware.UserAuth(), middleware.DisableCache())
+	personal.GET("/channel/call-logs", controller.GetChannelCallLogs)
+	personal.GET("/billing-statements", controller.GetPersonalBills)
+	personal.GET("/uploaded-keys", controller.ManageUploadedKeys)
+	personal.POST("/uploaded-keys", middleware.CriticalRateLimit(), controller.ManageUploadedKeys)
+	personal.PATCH("/uploaded-keys/:id", controller.ManageUploadedKeys)
+	personal.DELETE("/uploaded-keys/:id", controller.ManageUploadedKeys)
 	channelRoute := apiRouter.Group("/channel")
 	channelRoute.Use(middleware.AdminAuth())
 

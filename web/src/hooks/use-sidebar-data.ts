@@ -35,6 +35,8 @@ import {
   Ticket,
   User,
   Users,
+  Upload,
+  Receipt,
   Wallet,
   Workflow,
 } from 'lucide-react'
@@ -105,6 +107,24 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             activeUrls: ['/usage-logs/drawing'],
             configUrls: ['/usage-logs/drawing', '/usage-logs/task'],
             icon: ListTodo,
+          },
+          {
+            title: t('Upload key'),
+            url: '/uploaded-keys',
+            icon: Upload,
+            configUrls: ['/keys'],
+          },
+          {
+            title: t('Channel call logs'),
+            url: '/channel-call-logs',
+            icon: Activity,
+            configUrls: ['/usage-logs/common'],
+          },
+          {
+            title: t('Billing statements'),
+            url: '/billing-statements',
+            icon: Receipt,
+            configUrls: ['/usage-logs/common'],
           },
         ],
       },

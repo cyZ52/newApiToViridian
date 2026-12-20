@@ -95,7 +95,40 @@ function sidebarFor(admin?: object, user?: object, canConfigure = true) {
 }
 
 describe('security sidebar visibility', () => {
-  it('old configurations show Security & Access immediately after Profile and keep API Keys', () => {
+  it('keeps optional modules hidden until an administrator enables them', () => {
+    const options = {
+      chat: { enabled: true },
+      personal: { security: true },
+      admin: {
+        redemption: true,
+        subscription: true,
+        plugins: true,
+        request_processing: true,
+      },
+    }
+    const hidden = sidebarFor(undefined, options).result.current.flatMap(
+      (group) => group.items.map((item) => item.title)
+    )
+    const saved = serializeSidebarModulesAdmin(
+      parseSidebarModulesAdmin(JSON.stringify(options))
+    )
+    const visible = sidebarFor(JSON.parse(saved)).result.current.flatMap(
+      (group) => group.items.map((item) => item.title)
+    )
+    for (const title of [
+      'Chat',
+      'Playground',
+      'Security & Access',
+      'Redemption Codes',
+      'Subscriptions',
+      'Plugins',
+      'Request processing',
+    ]) {
+      expect(hidden).not.toContain(title)
+      expect(visible).toContain(title)
+    }
+  })
+  it('old configurations keep Profile and API Keys while hiding Security & Access', () => {
     const { result } = sidebarFor(
       { personal: { enabled: true, personal: true, topup: true } },
       { personal: { enabled: true, personal: true } }
@@ -104,7 +137,7 @@ describe('security sidebar visibility', () => {
       result.current
         .find((group) => group.id === 'personal')
         ?.items.map((item) => item.title)
-    ).toEqual(['Wallet', 'Profile', 'Security & Access'])
+    ).toEqual(['Wallet', 'Profile'])
     expect(
       result.current
         .flatMap((group) => group.items)
@@ -129,7 +162,7 @@ describe('security sidebar visibility', () => {
   )
   it('users without sidebar configuration permission retain the admin view', () => {
     const { result } = sidebarFor(
-      undefined,
+      { personal: { security: true } },
       { personal: { security: false } },
       false
     )

@@ -103,12 +103,24 @@ export function mapStatusDataToConfig(
   }
 }
 
+function withSiteBrand(status: StatusData | null): StatusData | null {
+  if (!status) return null
+  return {
+    ...status,
+    system_name:
+      !status.system_name || status.system_name === 'New API'
+        ? DEFAULT_SYSTEM_NAME
+        : status.system_name,
+    logo: status.logo || DEFAULT_LOGO,
+  }
+}
+
 /** Read the last known status from localStorage (survives reload, may be stale). */
 export function readCachedStatus(): StatusData | null {
   try {
     if (typeof window === 'undefined') return null
     const raw = window.localStorage.getItem(STATUS_STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as StatusData) : null
+    return raw ? withSiteBrand(JSON.parse(raw) as StatusData) : null
   } catch {
     return null
   }
@@ -132,7 +144,7 @@ function writeCachedStatus(status: StatusData | null): void {
  * and writing the localStorage snapshot — so consumers never repeat either one.
  */
 async function fetchStatus(): Promise<StatusData | null> {
-  const status = (await getStatus()) as StatusData | null
+  const status = withSiteBrand((await getStatus()) as StatusData | null)
 
   if (status) {
     try {

@@ -71,3 +71,15 @@ func assertChannelRoutePermission(t *testing.T, method string, path string, perm
 	}
 	t.Fatalf("route %s %s not found", method, path)
 }
+
+func TestPersonalMockRoutesRequireLogin(t *testing.T) {
+	engine := gin.New()
+	registerChannelRoutes(engine.Group("/api"))
+	for _, tc := range []struct{ method, path string }{
+		{"GET", "/channel/call-logs"}, {"GET", "/billing-statements"}, {"GET", "/uploaded-keys"}, {"POST", "/uploaded-keys"}, {"PATCH", "/uploaded-keys/abc"}, {"DELETE", "/uploaded-keys/abc"},
+	} {
+		recorder := httptest.NewRecorder()
+		engine.ServeHTTP(recorder, httptest.NewRequest(tc.method, "/api"+tc.path, nil))
+		assert.Equal(t, http.StatusUnauthorized, recorder.Code, tc.method+" "+tc.path)
+	}
+}

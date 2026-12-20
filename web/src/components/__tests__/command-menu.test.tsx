@@ -116,7 +116,12 @@ test('regular users only find their own console pages in search', async () => {
 })
 
 test('admins find admin pages in search but not super admin pages', async () => {
-  const entries = await searchEntriesFor(ROLE.ADMIN)
+  const entries = await searchEntriesFor(
+    ROLE.ADMIN,
+    JSON.stringify({
+      admin: { redemption: true, plugins: true, request_processing: true },
+    })
+  )
 
   expect(entries).toEqual(expect.arrayContaining(adminEntries))
   for (const entry of superAdminEntries) {
@@ -125,7 +130,10 @@ test('admins find admin pages in search but not super admin pages', async () => 
 })
 
 test('super admins find Request processing right after Plugins', async () => {
-  const entries = await searchEntriesFor(ROLE.SUPER_ADMIN)
+  const entries = await searchEntriesFor(
+    ROLE.SUPER_ADMIN,
+    JSON.stringify({ admin: { plugins: true, request_processing: true } })
+  )
 
   expect(entries).toEqual(expect.arrayContaining(superAdminEntries))
   expect(entries.indexOf('Request processing')).toBe(

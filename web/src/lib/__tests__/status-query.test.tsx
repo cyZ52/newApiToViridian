@@ -30,6 +30,7 @@ import {
 import {
   STATUS_QUERY_KEY,
   ensureStatus,
+  readCachedStatus,
   statusQueryOptions,
 } from '@/lib/status-query'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -56,6 +57,16 @@ function stubStatusEndpoint(systemName: string): void {
     return { data: { success: true, data: { system_name: systemName } } }
   }
 }
+
+test('the gateway default uses the same site identity on refresh and cold start', async () => {
+  stubStatusEndpoint('New API')
+  const status = await ensureStatus(createQueryClient())
+  expect(status).toMatchObject({
+    system_name: 'Viridian',
+    logo: '/viridian.svg',
+  })
+  expect(readCachedStatus()).toEqual(status)
+})
 
 function createQueryClient(): QueryClient {
   const queryClient = new QueryClient({
