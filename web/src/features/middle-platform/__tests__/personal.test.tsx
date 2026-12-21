@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, fireEvent } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
@@ -56,13 +56,19 @@ it('submits only the name and key, clears input and displays a masked receipt', 
     expect.anything()
   )
 })
-it('filters the statement and total to the selected local calendar date', async () => {
-  const data = [1, 2].map((i) => ({
-    request_id: `mock-7-${i}`,
-    created_at: new Date(2026, 11, i, 12).getTime() / 1000,
-    model: 'demo',
+it('groups completed hours by UTC+8 date and excludes the current hour', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-02T04:15:00Z'))
+  const data = [
+    '2026-11-30T15:59Z',
+    '2026-11-30T16:00Z',
+    '2026-12-01T15:59Z',
+    '2026-12-01T16:00Z',
+    '2026-12-02T04:01Z',
+  ].map((time, i) => ({
+    created_at: Date.parse(time) / 1000,
     channel: 'demo',
-    amount_cents: 10 * i,
+    model: 'm',
+    amount_cents: i * 10 + 1,
   }))
   vi.spyOn(api, 'get').mockResolvedValue({ data: { success: true, data } })
   render(
@@ -70,12 +76,10 @@ it('filters the statement and total to the selected local calendar date', async 
       <BillingStatements />
     </QueryClientProvider>
   )
-  expect(await screen.findByText('mock-7-1')).toBeVisible()
-  expect(screen.getByText(/\$0\.3/)).toBeVisible()
-  fireEvent.input(screen.getByLabelText('Start date'), {
-    target: { value: '2026-12-02' },
-  })
-  expect(screen.queryByText('mock-7-1')).toBeNull()
-  expect(screen.getByText('mock-7-2')).toBeVisible()
-  expect(screen.getAllByText(/\$0\.2/)).toHaveLength(2)
+  expect(await screen.findByText('$0.320000')).toBeVisible()
+  expect(screen.getAllByText('$0.630000')).toHaveLength(2)
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('combobox', { name: 'Time granularity' }))
+  await user.click(await screen.findByRole('option', { name: 'Entire period' }))
+  expect(screen.getAllByText('$0.630000')).toHaveLength(3)
 })

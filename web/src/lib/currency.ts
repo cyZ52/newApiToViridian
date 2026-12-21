@@ -635,3 +635,8 @@ export function formatLocalCurrencyAmount(
 
   return formatCurrencyValue(amount, merged, meta)
 }
+
+// Statements use fixed USD precision regardless of the console display currency.
+export function formatStatementUSD(cents: number): string {
+  return `$${(cents / 100).toFixed(6)}`
+}
